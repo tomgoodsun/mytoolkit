@@ -28,13 +28,16 @@ export default defineConfig(({ mode }) => {
       assetsDir: 'static',
       target: 'es2015', // または 'esnext'
       sourcemap: mode === 'development', // 開発時のみソースマップを生成
-      minify: mode === 'production' ? 'esbuild' : false, // 本番時のみminify
-      rollupOptions: {
+      minify: mode === 'production' ? 'oxc' : false, // 本番時のみminify
+      rolldownOptions: {
         output: {
           // 本番環境でのファイル名パターン
-          manualChunks: mode === 'production' ? {
-            'vendor': ['vue', 'vue-router'],
-            'bootstrap': ['bootstrap', 'bootstrap-vue-next']
+          codeSplitting: mode === 'production' ? {
+            groups: [
+              // bootstrapより優先し、Vue本体がbootstrap側に含まれないようにする
+              { name: 'vendor', test: /node_modules[\\/](@vue|vue|vue-router)[\\/]/, priority: 2 },
+              { name: 'bootstrap', test: /node_modules[\\/](bootstrap|bootstrap-vue-next)[\\/]/, priority: 1 }
+            ]
           } : undefined
         }
       }
