@@ -71,7 +71,7 @@ import {
   ChecksumException,
   FormatException,
 } from '@zxing/library'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 
 let resultAreas = []
 let fileCount = 0
@@ -91,6 +91,8 @@ export default {
   },
   setup() {
     const result = ref([])
+
+    useClipboard()
 
     onMounted(() => {
       resultAreas = document.querySelectorAll('.result')
@@ -115,7 +117,6 @@ export default {
       console.log(frResults)
       if (fileCount == frResultCount) {
         result.value = frResults
-        new Clipboard('.clipboard')
         return
       }
       setTimeout(checkImageLoading, 500)

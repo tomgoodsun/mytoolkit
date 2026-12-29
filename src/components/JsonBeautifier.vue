@@ -13,9 +13,9 @@
 </template>
 
 <script>
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import TwoColumnEditor from './TwoColumnEditor.vue'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 
 export default {
   components: {
@@ -44,9 +44,7 @@ export default {
       jsonTo.value = ''
     })
 
-    onMounted(() => {
-      new Clipboard('.clipboard')
-    })
+    useClipboard()
 
     return {
       jsonFrom,

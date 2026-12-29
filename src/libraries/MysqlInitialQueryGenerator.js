@@ -1,11 +1,11 @@
 /* eslint-disable */
-import DbInitialSqlDefine from './DbInitialSqlDefine.js'
+import MysqlInitialQueryDefine from './MysqlInitialQueryDefine.js'
 import { sprintf } from 'sprintf-js'
 
 /**
- * Database Initial SQL statement generating class
+ * MySQL Initial Query statement generating class
  */
-export default class DbInitialSqlGenerator {
+export default class MysqlInitialQueryGenerator {
 
   /**
    * @type {object}
@@ -58,7 +58,7 @@ export default class DbInitialSqlGenerator {
    */
   getPrivs() {
     let privs = this.form.privilegesSelected;
-    if (privs.length === DbInitialSqlDefine.PRIVILEGES.length) {
+    if (privs.length === MysqlInitialQueryDefine.PRIVILEGES.length) {
       return ['ALL PRIVILEGES'];
     }
     return privs;

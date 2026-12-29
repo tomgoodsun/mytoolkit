@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Home from '@/components/Home.vue'
-import DbInitialSqlCreator from '@/components/DbInitialSqlCreator.vue'
+import MysqlInitialQueryCreator from '@/components/MysqlInitialQueryCreator.vue'
 import MarkupLanguageBeautifier from '@/components/MarkupLanguageBeautifier.vue'
 import CssBeautifier from '@/components/CssBeautifier.vue'
 import JavaScriptBeautifier from '@/components/JavaScriptBeautifier.vue'
@@ -20,7 +20,7 @@ const routes = [
   { path: '/js-beautifier', component: JavaScriptBeautifier, meta: { title: 'JavaScript Beautifier' } },
   { path: '/json-beautifier', component: JsonBeautifier, meta: { title: 'JSON Beautifier' } },
   { path: '/sql-beautifier', component: SqlBeautifier, meta: { title: 'SQL Beautifier' } },
-  { path: '/db-initial-sql-creator', component: DbInitialSqlCreator, meta: { title: 'DB Initial SQL Creator' } },
+  { path: '/mysql-initial-query-creator', alias: '/db-initial-sql-creator', component: MysqlInitialQueryCreator, meta: { title: 'MySQL Initial Query Creator' } },
   { path: '/password-generator', component: PasswordGenerator, meta: { title: 'Password Generator' } },
   { path: '/qrcode-reader', component: QrcodeReader, meta: { title: 'QR Code Reader' } },
   { path: '/data-uri-scheme-generator', component: DataUriSchemeGenerator, meta: { title: 'Image Data URI Scheme Generator' } },

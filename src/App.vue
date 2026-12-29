@@ -38,6 +38,7 @@
     </BContainer>
     <footer>
     </footer>
+    <CopyNotice />
   </div>
 </template>
 
@@ -45,6 +46,7 @@
 import { BOffcanvas, BNav, BNavItem, BContainer } from 'bootstrap-vue-next'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import CopyNotice from '@/components/CopyNotice.vue'
 
 export default {
   name: 'App',
@@ -52,7 +54,8 @@ export default {
     BOffcanvas,
     BNav,
     BNavItem,
-    BContainer
+    BContainer,
+    CopyNotice
   },
   setup() {
     const route = useRoute()
