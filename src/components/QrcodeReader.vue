@@ -113,7 +113,7 @@ import {
   FormatException,
 } from '@zxing/library'
 import { QrcodeStream } from 'vue-qrcode-reader'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 
 const codeReader = new BrowserMultiFormatReader()
 let selectedDeviceId
@@ -254,9 +254,10 @@ export default {
       }
     }
 
+    useClipboard()
+
     onMounted(() => {
       imgElem = document.querySelector('.image img')
-      new Clipboard('.clipboard')
       document.addEventListener('paste', handlePaste)
     })
 

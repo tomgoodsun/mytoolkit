@@ -166,9 +166,9 @@
 </template>
 
 <script>
-import { ref, computed, onMounted, onBeforeUnmount, onUpdated } from 'vue'
+import { ref, computed, onUpdated } from 'vue'
 import { BRow, BCol, BButton, BFormCheckbox, BFormGroup, BFormInput, BFormSelect, BFormTextarea } from 'bootstrap-vue-next'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 import { randomPassword } from 'secure-random-password'
 
 export default {
@@ -342,21 +342,13 @@ export default {
 
     const clearStock = () => { stockedPasswords.value = '' }
 
-    let clipboards = []
-
-    onMounted(() => {
-      clipboards = [
-        new Clipboard('.clipboard'),
-        new Clipboard('.clipboard-all', {
-          text: trigger => {
-            const separator = copySeparators.find(s => s.id === trigger.dataset.separator)
-            return sortedPasswords.value.map(p => p.password).join(separator.value)
-          }
-        })
-      ]
+    useClipboard()
+    useClipboard('.clipboard-all', {
+      text: trigger => {
+        const separator = copySeparators.find(s => s.id === trigger.dataset.separator)
+        return sortedPasswords.value.map(p => p.password).join(separator.value)
+      }
     })
-
-    onBeforeUnmount(() => { clipboards.forEach(clipboard => clipboard.destroy()) })
 
     onUpdated(() => {
       const area = document.querySelector('#result-area')

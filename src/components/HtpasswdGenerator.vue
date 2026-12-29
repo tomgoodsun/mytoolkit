@@ -29,10 +29,10 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { BButton } from 'bootstrap-vue-next'
 import TwoColumnEditor from './TwoColumnEditor.vue'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 import { randomPassword } from 'secure-random-password'
 
 export default {
@@ -83,9 +83,7 @@ export default {
         })
     }
 
-    onMounted(() => {
-      new Clipboard('.clipboard')
-    })
+    useClipboard()
 
     return {
       source,

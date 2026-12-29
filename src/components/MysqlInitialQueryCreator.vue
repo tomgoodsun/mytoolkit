@@ -134,10 +134,10 @@ import {
   BRow,
   BCol
 } from 'bootstrap-vue-next'
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import MysqlInitialQuery from '../libraries/MysqlInitialQuery.js'
 import MysqlInitialQueryGenerator from '../libraries/MysqlInitialQueryGenerator.js'
-import Clipboard from 'clipboard'
+import { useClipboard } from '@/libraries/useClipboard.js'
 
 export default {
   components: {
@@ -160,9 +160,7 @@ export default {
     const show = ref(true)
     const resultSqlModal = ref(null)
 
-    onMounted(() => {
-      new Clipboard('.clipboard')
-    })
+    useClipboard()
 
     const onReset = (evt) => {
       const dis = new MysqlInitialQuery()
