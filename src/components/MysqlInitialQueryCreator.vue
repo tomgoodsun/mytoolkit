@@ -135,8 +135,8 @@ import {
   BCol
 } from 'bootstrap-vue-next'
 import { ref, onMounted } from 'vue'
-import DbInitialSql from '../libraries/DbInitialSql.js'
-import DbInitialSqlGenerator from '../libraries/DbInitialSqlGenerator.js'
+import MysqlInitialQuery from '../libraries/MysqlInitialQuery.js'
+import MysqlInitialQueryGenerator from '../libraries/MysqlInitialQueryGenerator.js'
 import Clipboard from 'clipboard'
 
 export default {
@@ -153,7 +153,7 @@ export default {
     BCol
   },
   setup() {
-    const dis = new DbInitialSql()
+    const dis = new MysqlInitialQuery()
     const form = ref(dis.getDefaultFormValues())
     const alertMsg = ref('')
     const resultSql = ref('')
@@ -165,7 +165,7 @@ export default {
     })
 
     const onReset = (evt) => {
-      const dis = new DbInitialSql()
+      const dis = new MysqlInitialQuery()
       evt.preventDefault()
       form.value = dis.getDefaultFormValues()
       alertMsg.value = ''
@@ -177,22 +177,22 @@ export default {
     }
 
     const updateHostCheckbox = (evt) => {
-      const dis = new DbInitialSql()
+      const dis = new MysqlInitialQuery()
       form.value.hosts = dis.getDefaultHosts(evt.includes('%'))
     }
 
     const updateCharsets = (evt) => {
-      const dis = new DbInitialSql()
+      const dis = new MysqlInitialQuery()
       form.value.collations = dis.getCollations(evt)
     }
 
     const resetPrivileges = () => {
-      const dis = new DbInitialSql()
+      const dis = new MysqlInitialQuery()
       form.value.privilegesSelected = dis.getPrivilegesSelected()
     }
 
     const checkAllPrivileges = () => {
-      const dis = new DbInitialSql()
+      const dis = new MysqlInitialQuery()
       form.value.privilegesSelected = dis.getPrivilegesSelectedAll()
     }
 
@@ -201,7 +201,7 @@ export default {
     }
 
     const generate = () => {
-      const generator = new DbInitialSqlGenerator(form.value)
+      const generator = new MysqlInitialQueryGenerator(form.value)
       const sql = generator.generate()
       if (sql.length === 0) {
         const alertMessage = 'SQL could not be created due to lack of parameters.'

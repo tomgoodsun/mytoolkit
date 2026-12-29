@@ -1,10 +1,10 @@
 /* eslint-disable */
-import DbInitialSqlDefine from './DbInitialSqlDefine.js';
+import MysqlInitialQueryDefine from './MysqlInitialQueryDefine.js';
 
 /**
- * Database Initial SQL value management class
+ * MySQL Initial Query value management class
  */
-export default class DbInitialSql {
+export default class MysqlInitialQuery {
 
   /**
    * @constructor
@@ -20,7 +20,7 @@ export default class DbInitialSql {
    */
   getDefaultHosts(checkedAny = false) {
     let hosts = [];
-    DbInitialSqlDefine.DEFAULT_HOSTS.forEach(function (item) {
+    MysqlInitialQueryDefine.DEFAULT_HOSTS.forEach(function (item) {
       let disabled = false;
       let host = item.host;
       if (checkedAny) {
@@ -46,7 +46,7 @@ export default class DbInitialSql {
    */
   getDefaultHostsSelected() {
     let values = [];
-    DbInitialSqlDefine.DEFAULT_HOSTS.forEach(function (item) {
+    MysqlInitialQueryDefine.DEFAULT_HOSTS.forEach(function (item) {
       if (item.selected) {
         values.push(item.host);
       }
@@ -62,7 +62,7 @@ export default class DbInitialSql {
   getCharsets() {
     let doneList = [];
     let charsets = [];
-    DbInitialSqlDefine.CHARSETS.forEach(function (item) {
+    MysqlInitialQueryDefine.CHARSETS.forEach(function (item) {
       if (-1 === doneList.indexOf(item.charset)) {
         doneList.push(item.charset);
         charsets.push({
@@ -80,7 +80,7 @@ export default class DbInitialSql {
    * @return {string}
    */
   getDefaultCharset() {
-    return DbInitialSqlDefine.DEFAULT_CHARSET;
+    return MysqlInitialQueryDefine.DEFAULT_CHARSET;
   }
 
   /**
@@ -91,7 +91,7 @@ export default class DbInitialSql {
    */
   getCollations(charset) {
     let collations = [];
-    DbInitialSqlDefine.CHARSETS.forEach(function (item) {
+    MysqlInitialQueryDefine.CHARSETS.forEach(function (item) {
       if (charset == item.charset) {
         collations.push({
           text: item.collation,
@@ -108,7 +108,7 @@ export default class DbInitialSql {
    * @return {string}
    */
   getDefaultCollation() {
-    return DbInitialSqlDefine.DEFAULT_COLLATION;
+    return MysqlInitialQueryDefine.DEFAULT_COLLATION;
   }
 
   /**
@@ -118,7 +118,7 @@ export default class DbInitialSql {
    */
   getPrivileges() {
     let privileges = [];
-    DbInitialSqlDefine.PRIVILEGES.forEach(function (item) {
+    MysqlInitialQueryDefine.PRIVILEGES.forEach(function (item) {
       privileges.push({
         text: `${item.privilege} (${item.column})`,
         value: item.privilege
@@ -134,7 +134,7 @@ export default class DbInitialSql {
    */
   getPrivilegesSelected() {
     let selected = [];
-    DbInitialSqlDefine.PRIVILEGES.forEach(function (item) {
+    MysqlInitialQueryDefine.PRIVILEGES.forEach(function (item) {
       if (item.checked) {
         selected.push(item.privilege);
       }
@@ -149,7 +149,7 @@ export default class DbInitialSql {
    */
   getPrivilegesSelectedAll() {
     let selected = [];
-    DbInitialSqlDefine.PRIVILEGES.forEach(function (item) {
+    MysqlInitialQueryDefine.PRIVILEGES.forEach(function (item) {
       selected.push(item.privilege);
     });
     return selected;

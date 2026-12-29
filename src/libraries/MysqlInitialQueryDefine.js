@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default class DbInitialSqlDefine {
+export default class MysqlInitialQueryDefine {
 
   static get DEFAULT_HOSTS () {
     return [

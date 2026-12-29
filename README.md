@@ -10,7 +10,7 @@ A collection of convenient web development tools including beautifiers, generato
 - 🔐 Password & Htpasswd Generator
 - 📊 QR Code Reader
 - 🖼️ Image Data URI Scheme Generator
-- 🗄️ Database Initial SQL Creator
+- 🗄️ MySQL Initial Query Creator
 - 🌍 World Clock
 - ⚡ Fast development with Vite
 - 🎯 Vue 3 Composition API
