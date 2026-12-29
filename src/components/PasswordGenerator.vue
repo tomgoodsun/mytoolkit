@@ -33,6 +33,18 @@
         </BFormCheckbox>
       </BFormGroup>
 
+      <BFormGroup id="input-group-symbol-count" label="Number of Symbols:" label-for="symbol-count">
+        <BFormInput
+          id="symbol-count"
+          name="symbol-count"
+          v-model.number="symbolCount"
+          type="number"
+          min="0"
+          :disabled="!checked.includes('symbols')"
+        ></BFormInput>
+        <small>Reduced automatically if the password is too short.</small>
+      </BFormGroup>
+
       <BFormGroup id="input-group-exclude" label="Exclude Chars:" label-for="exclude">
         <BFormInput
           id="exclude"
@@ -85,10 +97,32 @@
         {{ drawnPassword }}
       </div>
       <h4>Generated</h4>
+      <div class="generated-tools">
+        <label for="sort-order">Sort:</label>
+        <BFormSelect
+          id="sort-order"
+          name="sort-order"
+          v-model="sortOrder"
+          :options="sortOptions"
+          size="sm"
+        ></BFormSelect>
+        <BButton
+          v-for="separator in copySeparators"
+          :key="separator.id"
+          variant="light"
+          size="sm"
+          class="clipboard-all"
+          :data-separator="separator.id"
+          :disabled="passwords.length === 0"
+          :title="`Copy all passwords separated by ${separator.id}`"
+        >
+          Copy All ({{ separator.name }})
+        </BButton>
+      </div>
       <div id="result-area">
         <ul id="result">
           <li
-           v-for="password in passwords"
+           v-for="password in sortedPasswords"
            :key="password.id"
            :class="{'is-selected': password.isSelected}"
            class="password"
@@ -132,14 +166,14 @@
 </template>
 
 <script>
-import { ref, onMounted, onUpdated } from 'vue'
-import { BRow, BCol, BButton, BFormCheckbox, BFormGroup, BFormInput, BFormTextarea } from 'bootstrap-vue-next'
+import { ref, computed, onMounted, onBeforeUnmount, onUpdated } from 'vue'
+import { BRow, BCol, BButton, BFormCheckbox, BFormGroup, BFormInput, BFormSelect, BFormTextarea } from 'bootstrap-vue-next'
 import Clipboard from 'clipboard'
 import { randomPassword } from 'secure-random-password'
 
 export default {
   components: {
-    BRow, BCol, BButton, BFormCheckbox, BFormGroup, BFormInput, BFormTextarea
+    BRow, BCol, BButton, BFormCheckbox, BFormGroup, BFormInput, BFormSelect, BFormTextarea
   },
   setup() {
     const forms = ref([
@@ -155,13 +189,44 @@ export default {
     const checked = ref(['length', 'numbers', 'symbols', 'excludeSimilarCharacters', 'exclude', 'strict'])
     const minLength = ref(6)
     const maxLength = ref(10)
+    const symbolCount = ref(3)
     const excludeChars = ref('')
     const samplingNum = ref(100)
     const passwords = ref([])
     const drawnPassword = ref('')
     const stockedPasswords = ref('')
 
+    const sortOptions = [
+      { value: 'none', text: 'Unsorted' },
+      { value: 'asc', text: 'A → Z' },
+      { value: 'desc', text: 'Z → A' }
+    ]
+    const sortOrder = ref('none')
+    const collator = new Intl.Collator('en')
+
+    // Passwords in the order they are displayed (the generated order is kept in `passwords`)
+    const sortedPasswords = computed(() => {
+      if (sortOrder.value === 'none') return passwords.value
+      const direction = sortOrder.value === 'asc' ? 1 : -1
+      return [...passwords.value].sort((a, b) => direction * collator.compare(a.password, b.password))
+    })
+
+    const copySeparators = [
+      { id: 'space', name: 'Space', value: ' ' },
+      { id: 'newline', name: 'Newline', value: '\n' }
+    ]
+
     const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
+
+    // Pick up to `count` distinct characters at random
+    const pickUnique = (characters, count) => {
+      const pool = [...new Set(characters)]
+      const picked = []
+      while (picked.length < count && pool.length > 0) {
+        picked.push(pool.splice(getRandomInt(0, pool.length - 1), 1)[0])
+      }
+      return picked
+    }
 
     const generate = () => {
       drawnPassword.value = ''
@@ -175,14 +240,15 @@ export default {
       const min = parseInt(minLength.value) || 6
       const max = parseInt(maxLength.value) || 10
       const samples = parseInt(samplingNum.value) || 100
+      const parsedSymbolCount = parseInt(symbolCount.value)
+      const requestedSymbols = Number.isNaN(parsedSymbolCount) ? 3 : Math.max(0, parsedSymbolCount)
 
       // Build character set based on checked options
       if (checked.value.includes('numbers')) {
         options.characters.push({ characters: '0123456789' })
       }
-      if (checked.value.includes('symbols')) {
-        options.characters.push({ characters: '!@#$%^&*()_+-=[]{}|;:,.<>?' })
-      }
+      // Symbols are kept apart from the other sets because their count is fixed
+      let symbols = checked.value.includes('symbols') ? '!@#$%^&*()_+-=[]{}|;:,.<>?' : ''
 
       // Always include letters unless explicitly excluded
       let letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -191,7 +257,8 @@ export default {
       if (checked.value.includes('excludeSimilarCharacters')) {
         // Remove visually similar characters: i, l, L, I, |, o, O, 0, 1
         letters = letters.replace(/[ilLI|oO01]/g, '')
-        // Also remove from numbers and symbols if they're included
+        symbols = symbols.replace(/[ilLI|oO01]/g, '')
+        // Also remove from numbers if they're included
         if (options.characters.length > 0) {
           options.characters = options.characters.map(charSet => ({
             characters: charSet.characters.replace(/[ilLI|oO01]/g, '')
@@ -205,6 +272,7 @@ export default {
         excludeList.forEach(char => {
           const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
           letters = letters.replace(new RegExp(escapedChar, 'g'), '')
+          symbols = symbols.replace(new RegExp(escapedChar, 'g'), '')
           // Also exclude from other character sets
           if (options.characters.length > 0) {
             options.characters = options.characters.map(charSet => ({
@@ -220,19 +288,26 @@ export default {
 
       for (let i = 0; i < samples; i++) {
         options.length = getRandomInt(min, max)
+        // Leave room for at least one character of each of the other sets
+        const symbolLength = symbols
+          ? Math.max(0, Math.min(requestedSymbols, options.length - options.characters.length))
+          : 0
         let password = ''
         try {
           if (noDuplicates) {
             // Generate password without duplicate characters
             const allChars = options.characters.map(c => c.characters).join('')
-            const uniqueChars = [...new Set(allChars.split(''))]
-            const maxPossibleLength = Math.min(options.length, uniqueChars.length)
+            const pickedSymbols = pickUnique(symbols, symbolLength)
+            const pickedOthers = pickUnique(allChars, options.length - pickedSymbols.length)
+            const picked = pickedSymbols.concat(pickedOthers)
 
-            // Shuffle and pick characters
-            const shuffled = uniqueChars.sort(() => 0.5 - Math.random())
-            password = shuffled.slice(0, maxPossibleLength).join('')
+            // Picking every character again shuffles them
+            password = pickUnique(picked, picked.length).join('')
           } else {
-            password = randomPassword(options)
+            const characters = symbolLength > 0
+              ? [...options.characters, { characters: symbols, exactly: symbolLength }]
+              : options.characters
+            password = randomPassword({ ...options, characters })
           }
         } catch (e) {
           // If character set is empty, use default
@@ -267,7 +342,21 @@ export default {
 
     const clearStock = () => { stockedPasswords.value = '' }
 
-    onMounted(() => { new Clipboard('.clipboard') })
+    let clipboards = []
+
+    onMounted(() => {
+      clipboards = [
+        new Clipboard('.clipboard'),
+        new Clipboard('.clipboard-all', {
+          text: trigger => {
+            const separator = copySeparators.find(s => s.id === trigger.dataset.separator)
+            return sortedPasswords.value.map(p => p.password).join(separator.value)
+          }
+        })
+      ]
+    })
+
+    onBeforeUnmount(() => { clipboards.forEach(clipboard => clipboard.destroy()) })
 
     onUpdated(() => {
       const area = document.querySelector('#result-area')
@@ -284,13 +373,15 @@ export default {
       }
     })
 
-    return { forms, checked, minLength, maxLength, excludeChars, samplingNum, passwords, drawnPassword, stockedPasswords, generate, draw, stock, clearStock }
+    return { forms, checked, minLength, maxLength, symbolCount, excludeChars, samplingNum, passwords, sortOptions, sortOrder, sortedPasswords, copySeparators, drawnPassword, stockedPasswords, generate, draw, stock, clearStock }
   }
 }
 </script>
 
 <style>
 #result-area { border: 1px solid #eee; height: 200px; margin-bottom: 10px; min-height: 100px; overflow-y: scroll; }
+.generated-tools { align-items: center; display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+.generated-tools select { width: auto; }
 #result { list-style: none; margin: 0; padding: 0; }
 #drawn-result, #result .password { background: #eee; color: #666; display: inline-block; font: 12px Monaco, monospace; margin: 3px 2px; padding: 3px 5px; }
 #result .is-selected { background: #666; color: #eee; }
